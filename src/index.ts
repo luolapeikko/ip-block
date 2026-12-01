@@ -1,6 +1,10 @@
-import {type ILoggerLike, LogLevel, type LogMapInfer, MapLogger} from '@avanio/logger-like';
+import {ErrorCast} from '@luolapeikko/core-ts-error';
+import {LoadableCore} from '@luolapeikko/core-ts-loadable';
+import type {Loadable} from '@luolapeikko/core-ts-type';
+import {KeyLogger, type KeyLoggerMapInfer} from '@luolapeikko/key-logger';
+import type {ILoggerLike} from '@luolapeikko/logger-type';
+import type {LogLevelType} from '@luolapeikko/loglevel-type';
 import {Err, type IResult, Ok} from '@luolapeikko/result-option';
-import {type Loadable, resolveLoadable, toError} from '@luolapeikko/ts-common';
 import {EventEmitter} from 'events';
 import type {Address4, Address6} from 'ip-address';
 import type {IBlockIpDriver} from './interfaces/IBlockIpDriver';
@@ -41,20 +45,20 @@ export type IpBlockerEventMap = {
 };
 
 const defaultLogMap = {
-	block: LogLevel.None,
-	blocked: LogLevel.None,
-	clear: LogLevel.None,
-	delete: LogLevel.None,
-	hit: LogLevel.None,
-	unblocked: LogLevel.None,
-	whiteListed: LogLevel.None,
-} as const;
+	block: 'none',
+	blocked: 'none',
+	clear: 'none',
+	delete: 'none',
+	hit: 'none',
+	unblocked: 'none',
+	whiteListed: 'none',
+} as const satisfies Record<string, LogLevelType>;
 
-export type IpBlockerLogMapType = LogMapInfer<typeof defaultLogMap>;
+export type IpBlockerLogMapType = KeyLoggerMapInfer<typeof defaultLogMap>;
 
 export class IpBlocker extends EventEmitter<IpBlockerEventMap> {
 	private isDriverInit = false;
-	public readonly logger: MapLogger<IpBlockerLogMapType>;
+	public readonly logger: KeyLogger<IpBlockerLogMapType>;
 	private driver: Loadable<IBlockIpDriver>;
 	private blockRule: Loadable<BlockRule>;
 	private whiteList: (Address4 | Address6)[] | undefined | null = null;
@@ -63,7 +67,7 @@ export class IpBlocker extends EventEmitter<IpBlockerEventMap> {
 		super();
 		this.blockRule = blockRule;
 		this.driver = driver;
-		this.logger = new MapLogger(logger, {...defaultLogMap, ...logMapping});
+		this.logger = new KeyLogger({...defaultLogMap, ...logMapping}, logger);
 	}
 
 	/**
@@ -95,7 +99,7 @@ export class IpBlocker extends EventEmitter<IpBlockerEventMap> {
 		try {
 			assertIpAddress(ip);
 			if (await this.checkIpInWhiteList(ip)) {
-				this.logger.logKey('whiteListed', `IpBlocker: Whitelisted IP ${ip}`);
+				this.logger.key('whiteListed', `IpBlocker: Whitelisted IP ${ip}`);
 				return Ok({blocked: false, delay: 0, count: 0}); // ip is whitelisted
 			}
 			const driver = await this.getDriver();
@@ -105,7 +109,7 @@ export class IpBlocker extends EventEmitter<IpBlockerEventMap> {
 			const blockRule = (await this.getBlockRule()).unwrap();
 			const blocked = isBlocked(count, blockRule);
 			await driver.setIpCount(ip, count, blockRule.duration); // store count for duration
-			this.logger.logKey(
+			this.logger.key(
 				blocked ? 'blocked' : 'hit',
 				`IpBlocker: ${blocked ? 'Blocked' : 'Hit'} IP ${ip}, count: ${count.toString()} limit: ${blockRule.count.toString()}`,
 			);
@@ -114,7 +118,7 @@ export class IpBlocker extends EventEmitter<IpBlockerEventMap> {
 			}
 			return Ok({blocked, delay: buildDelay(count, blockRule), count});
 		} catch (err) {
-			return Err(toError(err));
+			return Err(ErrorCast.from(err));
 		}
 	}
 
@@ -124,18 +128,18 @@ export class IpBlocker extends EventEmitter<IpBlockerEventMap> {
 	 * @returns {Promise<IResult<boolean, Error | TypeError>>} - the result as Promise Result boolean indicating if the ip was cleared
 	 */
 	public async clearIp(ip: string): Promise<IResult<boolean, Error | TypeError>> {
-		this.logger.logKey('clear', `IpBlocker: Clear IP ${ip}`);
+		this.logger.key('clear', `IpBlocker: Clear IP ${ip}`);
 		try {
 			const driver = await this.getDriver();
 			assertIpAddress(ip);
 			return Ok(await driver.removeIp(ip));
 		} catch (err) {
-			return Err(toError(err));
+			return Err(ErrorCast.from(err));
 		}
 	}
 
 	public async blockIp(ip: string): Promise<IResult<void, Error | TypeError>> {
-		this.logger.logKey('block', `IpBlocker: Block IP ${ip}`);
+		this.logger.key('block', `IpBlocker: Block IP ${ip}`);
 		try {
 			assertIpAddress(ip);
 			if (await this.checkIpInWhiteList(ip)) {
@@ -151,7 +155,7 @@ export class IpBlocker extends EventEmitter<IpBlockerEventMap> {
 			await driver.setIpCount(ip, blockRule.count, blockRule.duration);
 			return Ok(undefined);
 		} catch (err) {
-			return Err(toError(err));
+			return Err(ErrorCast.from(err));
 		}
 	}
 
@@ -174,7 +178,7 @@ export class IpBlocker extends EventEmitter<IpBlockerEventMap> {
 			return Ok({count, blocked});
 			/* c8 ignore next 3 */
 		} catch (err) {
-			return Err(toError(err));
+			return Err(ErrorCast.from(err));
 		}
 	}
 
@@ -202,10 +206,10 @@ export class IpBlocker extends EventEmitter<IpBlockerEventMap> {
 
 	private async getBlockRule(): Promise<IResult<BlockRule, Error>> {
 		try {
-			this.blockRule = await resolveLoadable(this.blockRule);
+			this.blockRule = await LoadableCore.resolve(this.blockRule);
 			return Ok(this.blockRule);
 		} catch (err) {
-			return Err(toError(err));
+			return Err(ErrorCast.from(err));
 		}
 	}
 
@@ -226,7 +230,7 @@ export class IpBlocker extends EventEmitter<IpBlockerEventMap> {
 	}
 
 	private async getDriver(): Promise<IBlockIpDriver> {
-		this.driver = resolveLoadable(this.driver);
+		this.driver = LoadableCore.resolve(this.driver);
 		const driver = await this.driver;
 		if (!this.isDriverInit) {
 			this.isDriverInit = true;
@@ -243,7 +247,7 @@ export class IpBlocker extends EventEmitter<IpBlockerEventMap> {
 			const blockRule = (await this.getBlockRule()).unwrap();
 			const count = await driver.getIpCount(addr);
 			if (!isBlocked(count, blockRule)) {
-				this.logger.logKey('unblocked', `IpBlocker: Unblocked IP ${addr} (Driver expire event)`);
+				this.logger.key('unblocked', `IpBlocker: Unblocked IP ${addr} (Driver expire event)`);
 				this.emit('blocked', addr, false);
 			}
 		} catch (err) {

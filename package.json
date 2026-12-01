@@ -18,7 +18,7 @@
 		"default": "./dist/index.mjs"
 	},
 	"scripts": {
-		"build": "tsdown src/index.ts --minify --sourcemap --format cjs,esm --dts --clean -c tsconfig.build.json",
+		"build": "tsdown",
 		"prepublishOnly": "npm run build",
 		"test": "vitest test --run --no-isolate --coverage",
 		"lint": "biome check",
@@ -40,26 +40,27 @@
 	"homepage": "https://github.com/luolapeikko/ip-block#readme",
 	"devDependencies": {
 		"@avanio/expire-cache": "^0.7.0",
-		"@avanio/logger-like": "^0.2.13",
-		"@biomejs/biome": "^2.5.13",
+		"@biomejs/biome": "^2.6.9",
 		"@luolapeikko/cache-types": "^0.0.10",
+		"@luolapeikko/core-ts-error": "^0.0.8",
+		"@luolapeikko/core-ts-loadable": "^0.0.8",
+		"@luolapeikko/core-ts-type": "^0.0.8",
+		"@luolapeikko/key-logger": "^0.1.0",
+		"@luolapeikko/logger-type": "^0.1.0",
+		"@luolapeikko/loglevel-type": "^0.1.0",
 		"@luolapeikko/result-option": "^2.4.0",
-		"@luolapeikko/ts-common": "^1.1.6",
-		"@types/node": "^22.20.3",
-		"@vitest/coverage-v8": "^5.0.1",
+		"@types/node": "^24.19.4",
+		"@vitest/coverage-v8": "^5.1.2",
 		"c8": "^12.0.0",
-		"ip-address": "^10.7.2",
-		"tsdown": "^0.23.0",
-		"tslib": "^2.8.1",
+		"ip-address": "^10.7.7",
+		"tsdown": "^0.23.7",
+		"tslib": "^2.9.1",
 		"typescript": "^7.0.2",
-		"vite": "^8.3.0",
-		"vitest": "^5.0.1"
+		"vite": "^8.4.0",
+		"vitest": "^5.1.2"
 	},
 	"peerDependencies": {
-		"@avanio/logger-like": ">= 0.2.10",
 		"@luolapeikko/cache-types": ">= 0.0.8",
-		"@luolapeikko/result-option": ">= 1.0.0",
-		"@luolapeikko/ts-common": ">= 0.2.0",
 		"ip-address": "^10.x"
 	},
 	"packageManager": "pnpm@12.4.2+sha512.08adc6613180275c7c9edada39dcf08c9c61ad4e7eaf330a4f3461f102b0f907423454d117f98e72d47fef0616070644d7bffc973a6a57f5090a6d7c368b07c9"

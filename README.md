@@ -9,7 +9,7 @@ Module contains driver interface also for other implementations for ip tracking 
 ## Install
 
 ```bash
-npm i @avanio/ip-block --save
+npm i @avanio/ip-block @luolapeikko/cache-types ip-address --save
 ```
 
 ## Example
