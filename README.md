@@ -17,15 +17,15 @@ npm i @avanio/ip-block @luolapeikko/cache-types ip-address --save
 This example build ExpressJS middleware and uses IpBlockCacheDriver for caching ip and counts, which uses ExpireTimeoutCache for expiring the cached entries (based on duration rule).
 
 ```typescript
-import {RequestHandler} from 'express';
 import {ExpireTimeoutCache} from '@avanio/expire-cache';
 import {BlockRule, IpAddress, IpBlockCacheDriver, IpBlocker} from '@avanio/ip-block';
+import {RequestHandler} from 'express';
 import {Address6} from 'ip-address';
 
 const ipv6LinkLocal = new Address6('fe80::/64');
 const rule: BlockRule = {
 	count: 100, // tries in duration
-	delay: 100, // delay used by delayThreshold to add delay 
+	delay: 100, // delay used by delayThreshold to add delay
 	delayThreshold: 50, // after 50 we can add delay to next request
 	duration: 60000, // 60 seconds
 	whiteList: ['10.0.0.0/8', ipv6LinkLocal],
@@ -53,4 +53,4 @@ const blockerMiddleware: RequestHandler = async (req, res, next) => {
 	}
 	next();
 };
-````
+```

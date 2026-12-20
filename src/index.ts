@@ -1,3 +1,4 @@
+import {EventEmitter} from 'events';
 import {ErrorCast} from '@luolapeikko/core-ts-error';
 import {LoadableCore} from '@luolapeikko/core-ts-loadable';
 import type {Loadable} from '@luolapeikko/core-ts-type';
@@ -5,7 +6,6 @@ import {KeyLogger, type KeyLoggerMapInfer} from '@luolapeikko/key-logger';
 import type {ILoggerLike} from '@luolapeikko/logger-type';
 import type {LogLevelType} from '@luolapeikko/loglevel-type';
 import {Err, type IResult, Ok} from '@luolapeikko/result-option';
-import {EventEmitter} from 'events';
 import type {Address4, Address6} from 'ip-address';
 import type {IBlockIpDriver} from './interfaces/IBlockIpDriver';
 import type {BlockResponse} from './types/BlockResponse';

@@ -1,8 +1,8 @@
+import {EventEmitter} from 'events';
 import type {IAsyncCacheWithEvents} from '@luolapeikko/cache-types';
 import {KeyLogger, type KeyLoggerMapInfer} from '@luolapeikko/key-logger';
 import type {ILoggerLike} from '@luolapeikko/logger-type';
 import type {LogLevelType} from '@luolapeikko/loglevel-type';
-import {EventEmitter} from 'events';
 import type {IBlockIpDriver} from '../interfaces/IBlockIpDriver';
 import type {IpAddress} from '../types/IpAddress';
 
@@ -62,7 +62,7 @@ export class IpBlockCacheDriver extends EventEmitter<IpBlockCacheDriverEventMap>
 	public setIpCount(ip: IpAddress, count: number, clearTimeout: number): Promise<void> {
 		this.logger.key('set_count', `IpBlockCacheDriver setIpCount: ${ip}, ${count.toString()}, ${clearTimeout.toString()}`);
 		this.handleInit();
-		this.cache.set(ip, count, new Date(Date.now() + clearTimeout));
+		this.cache.set(ip, count, new Date(Date.now() + clearTimeout))?.catch((err) => this.logger.error(`Failed to update cache for ${ip}: ${err}`));
 		return Promise.resolve();
 	}
 
